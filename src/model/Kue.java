@@ -5,8 +5,8 @@ public class Kue extends Menu {
     private String ukuran;
     private double biayaTopping;
 
-    public Kue(String idMenu, String nama, double harga, int stok, String ukuran, double biayaTopping) {
-        super(idMenu, nama, harga, stok);
+    public Kue(String idMenu, String nama, double harga, String ukuran, double biayaTopping) {
+        super(idMenu, nama, harga);
         setUkuran(ukuran);
         setBiayaTopping(biayaTopping);
     }
