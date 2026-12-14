@@ -1,5 +1,8 @@
 package payment;
 
-public class Pembayaran {
-    
+import exception.SaldoTidakCukupException;
+
+public interface Pembayaran {
+    String getNama();
+    public void bayar(double jumlah) throws SaldoTidakCukupException;
 }
