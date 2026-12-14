@@ -4,8 +4,8 @@ public class Minuman extends Menu {
 
     private int volumeMl;
 
-    public Minuman(String idMenu, String nama, double harga, int stok, int volumeMl) {
-        super(idMenu, nama, harga, stok);
+    public Minuman(String idMenu, String nama, double harga, int volumeMl) {
+        super(idMenu, nama, harga);
         setVolumeMl(volumeMl);
     }
 
