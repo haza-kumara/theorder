@@ -8,23 +8,28 @@ public class Toko {
 
     private String idToko;
     private String namaToko;
+    private String alamatToko;
     private String deskripsi;
     private Penjual penjual;
     private List<Menu> daftarMenu;
     private List<JadwalPO> daftarJadwal;
 
-    public Toko(String idToko, String namaToko, String deskripsi, Penjual penjual) {
+    public Toko(String idToko, String namaToko, String alamatToko, String deskripsi, Penjual penjual) {
         if (idToko == null || idToko.trim().isEmpty()) {
             throw new IllegalArgumentException("ID toko tidak boleh kosong!");
         }
         if (namaToko == null || namaToko.trim().isEmpty()) {
             throw new IllegalArgumentException("Nama toko tidak boleh kosong!");
         }
+        if (alamatToko == null || alamatToko.trim().isEmpty()) {
+            throw new IllegalArgumentException("Alamat toko tidak boleh kosong!");
+        }
         if (penjual == null) {
             throw new IllegalArgumentException("Penjual tidak boleh kosong!");
         }
         this.idToko = idToko;
         this.namaToko = namaToko;
+        this.alamatToko = alamatToko;
         if (deskripsi == null) {
             this.deskripsi = "";
         } else {
@@ -41,6 +46,10 @@ public class Toko {
 
     public String getNamaToko() {
         return namaToko;
+    }
+
+    public String getAlamatToko() {
+        return alamatToko;
     }
 
     public String getDeskripsi() {
