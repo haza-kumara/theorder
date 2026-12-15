@@ -79,9 +79,12 @@ public class PesananService {
             throw new KuotaPenuhException("Kuota jadwal PO tidak cukup! Sisa: " + jadwal.sisaKuota());
         }
 
-        pembayaran.bayar(keranjang.hitungTotal());
-        jadwal.pakaiKuota(jumlahItem);
         Pesanan pesanan = new Pesanan("PSN-" + String.format("%03d", counter++), pelanggan, toko, jadwal, daftarItem);
+        pembayaran.bayar(keranjang.hitungTotal());
+        if (!(pembayaran instanceof PembayaranTunai)) {
+            pesanan.ubahStatus(StatusPesanan.DIBAYAR);
+        }
+        jadwal.pakaiKuota(jumlahItem);
         pesananRepo.simpan(pesanan);
         keranjang.kosongkan();
         return pesanan;

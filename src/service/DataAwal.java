@@ -1,4 +1,8 @@
 package service;
+
+import java.time.LocalDate;
+import model.JadwalPO;
+import model.Kue;
 import model.Makanan;
 import model.Minuman;
 import model.Pelanggan;
@@ -13,6 +17,9 @@ public class DataAwal {
         sari.setToko(tokoSari);
         tokoSari.tambahMenu(new Makanan("M01", "Ayam Geprek", 15000, "Normal"));
         tokoSari.tambahMenu(new Minuman("M02", "Es Teh Manis", 5000, "Normal"));
+        tokoSari.tambahMenu(new Kue("M03", "Brownies", 12000, "Sedang", 3000));
+        LocalDate hariIni = LocalDate.now();
+        tokoSari.tambahJadwal(new JadwalPO("J01", hariIni.minusDays(1), hariIni.plusDays(7), hariIni.plusDays(8), 50));
         tokoRepo.simpan(tokoSari);
 
         auth.daftarkan(new Pelanggan("P01", "Budi", "username", "1234", "Jl. Mawar 1", "081234567890"));

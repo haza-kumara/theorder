@@ -1,5 +1,8 @@
 package service;
 
+import java.time.LocalDate;
+import model.JadwalPO;
+import model.Kue;
 import model.Penjual;
 import model.Toko;
 import model.User;
@@ -18,5 +21,8 @@ public class DataAwalTest {
         Toko toko = tokoRepo.cariByNama("Warung Makan Sari").orElseThrow();
         assert penjual == toko.getPenjual() : "Auth dan toko harus memakai objek Penjual sama";
         assert penjual.getToko() == toko : "Penjual harus terhubung ke tokonya";
+        assert toko.getDaftarMenu().stream().anyMatch(menu -> menu instanceof Kue) : "Data awal harus punya Kue";
+        JadwalPO jadwal = toko.getDaftarJadwal().getFirst();
+        assert jadwal.isBuka(LocalDate.now()) : "Data awal harus punya jadwal PO aktif";
     }
 }

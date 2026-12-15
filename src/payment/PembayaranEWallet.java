@@ -6,7 +6,7 @@ public class PembayaranEWallet implements Pembayaran {
     private double saldo;
 
     public PembayaranEWallet(double saldoAwal) {
-        if (saldo < 0) {
+        if (saldoAwal < 0) {
             throw new IllegalArgumentException("Saldo tidak boleh negatif!");
         }
         this.saldo = saldoAwal;

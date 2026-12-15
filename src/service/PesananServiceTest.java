@@ -8,12 +8,21 @@ import model.Penjual;
 import model.Pesanan;
 import model.StatusPesanan;
 import model.Toko;
+import payment.PembayaranEWallet;
 import payment.PembayaranTunai;
 import repository.PesananMemoryRepository;
 import repository.TokoMemoryRepository;
 
 public class PesananServiceTest {
     public static void main(String[] args) throws Exception {
+        boolean saldoNegatifDitolak = false;
+        try {
+            new PembayaranEWallet(-1);
+        } catch (IllegalArgumentException e) {
+            saldoNegatifDitolak = true;
+        }
+        assert saldoNegatifDitolak;
+
         Penjual penjual = new Penjual("S01", "Sari", "sari", "1234");
         Toko toko = new Toko("T01", "Warung Sari", "Jl. Mawar 1", "", penjual);
         penjual.setToko(toko);
@@ -36,9 +45,13 @@ public class PesananServiceTest {
         assert pelanggan.getKeranjang().isKosong();
         assert pesananRepo.cariById(pesanan.getIdPesanan()).orElseThrow() == pesanan;
 
+        pelanggan.getKeranjang().tambahItem(toko.cariMenu("M01"), 1);
+        Pesanan pesananEWallet = service.checkout(pelanggan, toko, jadwal, new PembayaranEWallet(20_000));
+        assert pesananEWallet.getStatus() == StatusPesanan.DIBAYAR;
+
         service.ubahStatus(pesanan.getIdPesanan(), StatusPesanan.DIPROSES);
         assert pesanan.getStatus() == StatusPesanan.DIPROSES;
-        assert service.riwayat(pelanggan).size() == 1;
-        assert service.pesananMasuk(toko).size() == 1;
+        assert service.riwayat(pelanggan).size() == 2;
+        assert service.pesananMasuk(toko).size() == 2;
     }
 }
