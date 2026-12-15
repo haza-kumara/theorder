@@ -2,22 +2,22 @@ package model;
 
 public class Minuman extends Menu {
 
-    private int volumeMl;
+    private String size; // 1 untuk small, 2 untuk medium, 3 untuk large
 
-    public Minuman(String idMenu, String nama, double harga, int volumeMl) {
+    public Minuman(String idMenu, String nama, double harga, String size) {
         super(idMenu, nama, harga);
-        setVolumeMl(volumeMl);
+        setSize(size);
     }
 
-    public int getVolumeMl() {
-        return volumeMl;
+    public String getSize() {
+        return size;
     }
 
-    public void setVolumeMl(int volumeMl) {
-        if (volumeMl <= 0) {
-            throw new IllegalArgumentException("Volume minuman harus lebih dari 0 ml!");
+    public void setSize(String size) {
+        if (size == null || size.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ukuran minuman tidak boleh kosong!");
         }
-        this.volumeMl = volumeMl;
+        this.size = size;
     }
 
     @Override
