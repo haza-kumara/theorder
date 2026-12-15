@@ -71,10 +71,13 @@ public class JadwalPO {
         return kuota - kuotaTerpakai;
     }
 
-    public void pakaiKuota() throws KuotaPenuhException {
-        if (sisaKuota() <= 0) {
-            throw new KuotaPenuhException("Kuota jadwal PO sudah penuh!");
+    public void pakaiKuota(int jumlah) throws KuotaPenuhException {
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException("Jumlah kuota harus lebih dari 0!");
         }
-        this.kuotaTerpakai = this.kuotaTerpakai + 1;
+        if (jumlah > sisaKuota()) {
+            throw new KuotaPenuhException("Kuota jadwal PO tidak cukup! Sisa: " + sisaKuota());
+        }
+        this.kuotaTerpakai = this.kuotaTerpakai + jumlah;
     }
 }

@@ -4,8 +4,8 @@ public class Makanan extends Menu {
 
     private String porsi;
 
-    public Makanan(String idMenu, String nama, double harga, int stok, String porsi) {
-        super(idMenu, nama, harga, stok);
+    public Makanan(String idMenu, String nama, double harga, String porsi) {
+        super(idMenu, nama, harga);
         setPorsi(porsi);
     }
 
