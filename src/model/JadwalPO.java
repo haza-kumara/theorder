@@ -80,4 +80,26 @@ public class JadwalPO {
         }
         this.kuotaTerpakai = this.kuotaTerpakai + jumlah;
     }
+
+    public void updateJadwal(LocalDate tanggalBuka, LocalDate tanggalTutup, LocalDate tanggalAmbil, int kuota) {
+        if (tanggalBuka == null || tanggalTutup == null || tanggalAmbil == null) {
+            throw new IllegalArgumentException("Tanggal jadwal PO tidak boleh kosong!");
+        }
+        if (tanggalTutup.isBefore(tanggalBuka)) {
+            throw new IllegalArgumentException("Tanggal tutup tidak boleh sebelum tanggal buka!");
+        }
+        if (tanggalAmbil.isBefore(tanggalTutup)) {
+            throw new IllegalArgumentException("Tanggal ambil tidak boleh sebelum tanggal tutup!");
+        }
+        if (kuota <= 0) {
+            throw new IllegalArgumentException("Kuota harus lebih dari 0!");
+        }
+        if (kuota < this.kuotaTerpakai) {
+            throw new IllegalArgumentException("Kuota tidak boleh kurang dari kuota yang sudah terpakai (" + this.kuotaTerpakai + ")!");
+        }
+        this.tanggalBuka = tanggalBuka;
+        this.tanggalTutup = tanggalTutup;
+        this.tanggalAmbil = tanggalAmbil;
+        this.kuota = kuota;
+    }
 }

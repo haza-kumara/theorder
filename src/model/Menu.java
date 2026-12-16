@@ -26,6 +26,13 @@ public abstract class Menu {
         return nama;
     }
 
+    public void setNama(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama menu tidak boleh kosong");
+        }
+        this.nama = nama.trim();
+    }
+
     public double getHarga() {
         return harga;
     }

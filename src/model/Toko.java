@@ -106,6 +106,30 @@ public class Toko{
         daftarJadwal.add(jadwal);
     }
 
+    public JadwalPO cariJadwal(String idJadwal) {
+        if (idJadwal == null || idJadwal.trim().isEmpty()) {
+            return null;
+        }
+        for (JadwalPO jadwal : daftarJadwal) {
+            if (jadwal.getIdJadwal().equals(idJadwal)) {
+                return jadwal;
+            }
+        }
+        return null;
+    }
+
+    public void hapusJadwal(String idJadwal) {
+        if (idJadwal == null || idJadwal.trim().isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < daftarJadwal.size(); i++) {
+            if (daftarJadwal.get(i).getIdJadwal().equals(idJadwal)) {
+                daftarJadwal.remove(i);
+                break;
+            }
+        }
+    }
+
     public List<JadwalPO> getJadwalAktif(LocalDate tanggal) {
         List<JadwalPO> hasil = new ArrayList<JadwalPO>();
         if (tanggal == null) {
