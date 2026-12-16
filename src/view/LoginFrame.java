@@ -200,9 +200,8 @@ public class LoginFrame {
         loginPassField.setPromptText("Password");
 
         VBox fields = new VBox(12,
-            Components.labeledField("Username", loginUserField),
-            Components.labeledField("Password", loginPassField)
-        );
+                Components.labeledField("Username", loginUserField),
+                Components.labeledField("Password", loginPassField));
 
         Button loginBtn = Components.button("Masuk", Icons.arrowRight(Icons.WHITE), "btn-primary");
         loginBtn.setMaxWidth(Double.MAX_VALUE);
@@ -214,7 +213,8 @@ public class LoginFrame {
                     Dashboard dashboard = new Dashboard(stage, (Penjual) user, authService, tokoRepo, pesananService);
                     stage.setScene(dashboard.createScene());
                 } else if ("Pelanggan".equalsIgnoreCase(user.getRole())) {
-                    KatalogFrame katalog = new KatalogFrame(stage, (Pelanggan) user, authService, tokoRepo, pesananService);
+                    KatalogFrame katalog = new KatalogFrame(stage, (Pelanggan) user, authService, tokoRepo,
+                            pesananService);
                     stage.setScene(katalog.createScene());
                 } else {
                     UiStyle.showError("Role Tidak Dikenal", "Role user: " + user.getRole());
@@ -294,21 +294,14 @@ public class LoginFrame {
         TextField noHpField = new TextField();
         noHpField.setPromptText("081234567890");
 
-        TextField saldoAwalField = new TextField("250000");
-        saldoAwalField.setPromptText("250000");
-
         VBox pelangganExtras = new VBox(10,
             Components.labeledField("Alamat", alamatField),
-            new HBox(10,
-                grow(Components.labeledField("Nomor HP", noHpField)),
-                grow(Components.labeledField("Saldo awal E-Wallet (Rp)", saldoAwalField))
-            )
+            Components.labeledField("Nomor HP", noHpField)
         );
         pelangganExtras.managedProperty().bind(pelangganExtras.visibleProperty());
 
-        roleGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) ->
-            pelangganExtras.setVisible(rbPelanggan.isSelected())
-        );
+        roleGroup.selectedToggleProperty()
+                .addListener((obs, oldVal, newVal) -> pelangganExtras.setVisible(rbPelanggan.isSelected()));
 
         Button submitBtn = Components.button("Buat Akun", Icons.check(Icons.WHITE), "btn-primary");
         submitBtn.setMaxWidth(Double.MAX_VALUE);
@@ -322,18 +315,16 @@ public class LoginFrame {
                 User newUser;
                 String msg;
                 if (rbPelanggan.isSelected()) {
-                    double saldoAwal = parseSaldo(saldoAwalField.getText());
                     String id = UiStyle.nextId("P");
                     newUser = new Pelanggan(id, nama, username, password, alamatField.getText(), noHpField.getText());
                     authService.daftarkan(newUser);
-                    UiStyle.registerWallet(newUser.getId(), saldoAwal);
-                    msg = "Akun Pelanggan @" + newUser.getUsername() + " siap dipakai (saldo E-Wallet "
-                        + UiStyle.formatRupiah(saldoAwal) + "). Silakan masuk.";
+                    msg = "Akun Pelanggan @" + newUser.getUsername() + " berhasil dibuat. Silakan masuk.";
                 } else {
                     String id = UiStyle.nextId("S");
                     newUser = new Penjual(id, nama, username, password);
                     authService.daftarkan(newUser);
-                    msg = "Akun Penjual @" + newUser.getUsername() + " berhasil dibuat. Silakan masuk untuk menyiapkan toko.";
+                    msg = "Akun Penjual @" + newUser.getUsername()
+                            + " berhasil dibuat. Silakan masuk untuk menyiapkan toko.";
                 }
 
                 String registeredUsername = newUser.getUsername();
@@ -342,7 +333,6 @@ public class LoginFrame {
                 passField.clear();
                 alamatField.clear();
                 noHpField.clear();
-                saldoAwalField.setText("250000");
                 onSuccess.onRegistered(registeredUsername, msg);
             } catch (Exception ex) {
                 UiStyle.showError("Pendaftaran Gagal", ex.getMessage());
@@ -350,16 +340,14 @@ public class LoginFrame {
         });
 
         box.getChildren().addAll(
-            head,
-            Components.labeledField("Daftar sebagai", roleRow),
-            Components.labeledField("Nama lengkap", namaField),
-            new HBox(10,
-                grow(Components.labeledField("Username", userField)),
-                grow(Components.labeledField("Password", passField))
-            ),
-            pelangganExtras,
-            submitBtn
-        );
+                head,
+                Components.labeledField("Daftar sebagai", roleRow),
+                Components.labeledField("Nama lengkap", namaField),
+                new HBox(10,
+                        grow(Components.labeledField("Username", userField)),
+                        grow(Components.labeledField("Password", passField))),
+                pelangganExtras,
+                submitBtn);
         return box;
     }
 
@@ -372,20 +360,5 @@ public class LoginFrame {
         Label l = new Label(text);
         l.getStyleClass().add(styleClass);
         return l;
-    }
-
-    private double parseSaldo(String text) {
-        if (text == null || text.trim().isEmpty()) {
-            return 250_000;
-        }
-        try {
-            double val = Double.parseDouble(text.trim());
-            if (val < 0) {
-                throw new IllegalArgumentException("Saldo awal E-Wallet tidak boleh negatif!");
-            }
-            return val;
-        } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException("Saldo awal E-Wallet harus berupa angka yang valid!");
-        }
     }
 }

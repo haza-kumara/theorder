@@ -20,10 +20,10 @@ public abstract class User {
         if (password == null || password.trim().isEmpty()) {
             throw new IllegalArgumentException("Password tidak boleh kosong!");
         }
-        this.id = id;
-        this.nama = nama;
-        this.username = username;
-        this.password = password;
+        this.id = id.trim();
+        this.nama = nama.trim();
+        this.username = username.trim();
+        this.password = PasswordHasher.isHashed(password) ? password : PasswordHasher.hash(password);
     }
 
     public String getId() {
@@ -38,11 +38,15 @@ public abstract class User {
         return username;
     }
 
+    public String getPasswordHash() {
+        return password;
+    }
+
     public boolean cekPassword(String inputPassword) {
         if (inputPassword == null) {
             return false;
         }
-        return this.password.equals(inputPassword);
+        return PasswordHasher.verify(inputPassword, this.password);
     }
 
     public abstract String getRole();

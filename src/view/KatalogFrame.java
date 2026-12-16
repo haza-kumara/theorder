@@ -5,9 +5,7 @@ import exception.SaldoTidakCukupException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -40,9 +38,7 @@ import model.ItemPesanan;
 import model.JadwalPO;
 import model.Keranjang;
 import model.Kue;
-import model.Makanan;
 import model.Menu;
-import model.Minuman;
 import model.Pelanggan;
 import model.Pesanan;
 import model.StatusPesanan;
@@ -197,6 +193,7 @@ public class KatalogFrame {
 
         Button logoutBtn = Components.button("Keluar", Icons.logout(Icons.MUTED), "btn-ghost");
         logoutBtn.setOnAction(e -> {
+            authService.logout();
             LoginFrame loginFrame = new LoginFrame(stage, authService, tokoRepo, pesananService);
             stage.setScene(loginFrame.createScene());
         });
@@ -669,39 +666,6 @@ public class KatalogFrame {
         }
     }
 
-    private record VariantOption(String display, String valueName, String code, double priceDelta, boolean isBase) {
-        @Override
-        public String toString() {
-            return display;
-        }
-    }
-
-    private List<VariantOption> buildMakananVariants(Makanan m) {
-        String base = m.getPorsi().trim();
-        Map<String, VariantOption> map = new LinkedHashMap<>();
-        if (!base.equalsIgnoreCase("Hemat")) {
-            map.put("HEMAT", new VariantOption("Hemat (-Rp 3.000)", "Hemat", "H", -3000, false));
-        }
-        map.put("BASE", new VariantOption(base + " (Standar)", base, "STD", 0, true));
-        if (!base.equalsIgnoreCase("Jumbo")) {
-            map.put("JUMBO", new VariantOption("Jumbo (+Rp 5.000)", "Jumbo", "J", 5000, false));
-        }
-        return new ArrayList<>(map.values());
-    }
-
-    private List<VariantOption> buildMinumanVariants(Minuman d) {
-        String base = d.getSize().trim();
-        Map<String, VariantOption> map = new LinkedHashMap<>();
-        if (!base.equalsIgnoreCase("Small")) {
-            map.put("SMALL", new VariantOption("Small (-Rp 2.000)", "Small", "S", -2000, false));
-        }
-        map.put("BASE", new VariantOption(base + " (Standar)", base, "STD", 0, true));
-        if (!base.equalsIgnoreCase("Large")) {
-            map.put("LARGE", new VariantOption("Large (+Rp 3.000)", "Large", "L", 3000, false));
-        }
-        return new ArrayList<>(map.values());
-    }
-
     private VBox buildMenuCard(Menu menu) {
         VBox card = new VBox(10);
         card.getStyleClass().add("surface");
@@ -723,47 +687,7 @@ public class KatalogFrame {
         priceLbl.getStyleClass().add("price");
 
         VBox infoBlock = new VBox(4, priceLbl);
-        ComboBox<VariantOption> variantCombo = null;
-        VBox variantField = null;
-
-        if (menu instanceof Makanan m) {
-            Label discNote = new Label("Diskon 10% otomatis untuk pembelian ≥ 10 pcs");
-            discNote.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #166534;");
-            discNote.setWrapText(true);
-            infoBlock.getChildren().add(discNote);
-
-            List<VariantOption> opts = buildMakananVariants(m);
-            variantCombo = new ComboBox<>();
-            variantCombo.getItems().addAll(opts);
-            VariantOption def = opts.stream().filter(VariantOption::isBase).findFirst().orElse(opts.get(0));
-            variantCombo.setValue(def);
-            variantCombo.setMaxWidth(Double.MAX_VALUE);
-
-            ComboBox<VariantOption> ref = variantCombo;
-            ref.setOnAction(e -> {
-                VariantOption sel = ref.getValue();
-                if (sel != null) {
-                    priceLbl.setText(UiStyle.formatRupiah(Math.max(1000, m.getHarga() + sel.priceDelta())));
-                }
-            });
-            variantField = Components.labeledField("Porsi", variantCombo);
-        } else if (menu instanceof Minuman d) {
-            List<VariantOption> opts = buildMinumanVariants(d);
-            variantCombo = new ComboBox<>();
-            variantCombo.getItems().addAll(opts);
-            VariantOption def = opts.stream().filter(VariantOption::isBase).findFirst().orElse(opts.get(0));
-            variantCombo.setValue(def);
-            variantCombo.setMaxWidth(Double.MAX_VALUE);
-
-            ComboBox<VariantOption> ref = variantCombo;
-            ref.setOnAction(e -> {
-                VariantOption sel = ref.getValue();
-                if (sel != null) {
-                    priceLbl.setText(UiStyle.formatRupiah(Math.max(1000, d.getHarga() + sel.priceDelta())));
-                }
-            });
-            variantField = Components.labeledField("Ukuran", variantCombo);
-        } else if (menu instanceof Kue k) {
+        if (menu instanceof Kue k) {
             Label spec = new Label(
                 "Ukuran " + k.getUkuran() + " · Topping +" + UiStyle.formatRupiah(k.getBiayaTopping())
                 + " (" + UiStyle.formatRupiah(k.getHarga() + k.getBiayaTopping()) + "/pcs)"
@@ -782,28 +706,15 @@ public class KatalogFrame {
         qtySpinner.setEditable(true);
         qtySpinner.setPrefWidth(74);
 
-        final ComboBox<VariantOption> chosenCombo = variantCombo;
         Button addBtn = Components.button("Tambah", Icons.plus(Icons.ACCENT_DARK), "btn-secondary");
         addBtn.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(addBtn, Priority.ALWAYS);
         addBtn.setOnAction(e -> {
             try {
                 int qty = qtySpinner.getValue();
-                String addedName = menu.getNama();
-                if (chosenCombo != null && chosenCombo.getValue() != null && !chosenCombo.getValue().isBase()) {
-                    VariantOption opt = chosenCombo.getValue();
-                    double adjPrice = Math.max(1000, menu.getHarga() + opt.priceDelta());
-                    String variantId = menu.getIdMenu() + "-" + opt.code();
-                    addedName = menu.getNama() + " (" + opt.valueName() + ")";
-                    Menu variantMenu = (menu instanceof Makanan)
-                        ? new Makanan(variantId, addedName, adjPrice, opt.valueName())
-                        : new Minuman(variantId, addedName, adjPrice, opt.valueName());
-                    pelanggan.getKeranjang().tambahItem(variantMenu, qty);
-                } else {
-                    pesananService.tambahKeKeranjang(pelanggan, selectedToko, menu.getIdMenu(), qty);
-                }
+                pesananService.tambahKeKeranjang(pelanggan, selectedToko, menu.getIdMenu(), qty);
                 refreshCartPanel();
-                notificationBar.showSuccess(qty + "x " + addedName + " ditambahkan ke keranjang.");
+                notificationBar.showSuccess(qty + "x " + menu.getNama() + " ditambahkan ke keranjang.");
             } catch (Exception ex) {
                 notificationBar.showError("Gagal menambah item: " + ex.getMessage());
             }
@@ -811,11 +722,7 @@ public class KatalogFrame {
 
         actionRow.getChildren().addAll(qtySpinner, addBtn);
 
-        card.getChildren().addAll(metaRow, nameLbl, infoBlock);
-        if (variantField != null) {
-            card.getChildren().add(variantField);
-        }
-        card.getChildren().addAll(vSpacer, actionRow);
+        card.getChildren().addAll(metaRow, nameLbl, infoBlock, vSpacer, actionRow);
         return card;
     }
 
@@ -942,20 +849,7 @@ public class KatalogFrame {
         bottom.getChildren().addAll(minusBtn, qtyLbl, plusBtn, sp, subtotalLbl);
         row.getChildren().addAll(top, bottom);
 
-        if (menu instanceof Makanan m) {
-            if (item.getJumlah() >= 10) {
-                double hemat = (menu.getHarga() * item.getJumlah()) - item.hitungSubtotal();
-                Label discLbl = new Label("Diskon 10% aktif · Hemat " + UiStyle.formatRupiah(hemat));
-                discLbl.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #166534;");
-                row.getChildren().add(discLbl);
-            } else {
-                Label hint = new Label("Porsi " + m.getPorsi() + " · +" + (10 - item.getJumlah()) + " lagi untuk diskon 10%");
-                hint.getStyleClass().add("muted");
-                row.getChildren().add(hint);
-            }
-        } else if (menu instanceof Minuman d) {
-            row.getChildren().add(label("Ukuran " + d.getSize(), "muted"));
-        } else if (menu instanceof Kue k) {
+        if (menu instanceof Kue k) {
             row.getChildren().add(label("Ukuran " + k.getUkuran() + " · termasuk topping", "muted"));
         }
 

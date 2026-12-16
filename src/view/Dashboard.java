@@ -645,11 +645,7 @@ public class Dashboard {
         Label name = label(menu.getNama(), "title-sm");
 
         String spec;
-        if (menu instanceof Makanan m) {
-            spec = "Makanan · Porsi " + m.getPorsi() + " · Diskon 10% (≥10)";
-        } else if (menu instanceof Minuman d) {
-            spec = "Minuman · Ukuran " + d.getSize();
-        } else if (menu instanceof Kue k) {
+        if (menu instanceof Kue k) {
             spec = "Kue · Ukuran " + k.getUkuran() + " · Topping +" + UiStyle.formatRupiah(k.getBiayaTopping());
         } else {
             spec = menu.getKategori();
@@ -718,18 +714,6 @@ public class Dashboard {
         TextField hargaField = new TextField(isEdit ? String.valueOf(Math.round(editingMenu.getHarga())) : "");
         hargaField.setPromptText("20000");
 
-        ComboBox<String> porsiCombo = new ComboBox<>();
-        porsiCombo.getItems().addAll("Hemat", "Normal", "Jumbo");
-        porsiCombo.setEditable(true);
-        porsiCombo.setValue((isEdit && editingMenu instanceof Makanan m) ? m.getPorsi() : "Normal");
-        porsiCombo.setMaxWidth(Double.MAX_VALUE);
-
-        ComboBox<String> sizeCombo = new ComboBox<>();
-        sizeCombo.getItems().addAll("Small", "Medium", "Large", "Normal");
-        sizeCombo.setEditable(true);
-        sizeCombo.setValue((isEdit && editingMenu instanceof Minuman d) ? d.getSize() : "Medium");
-        sizeCombo.setMaxWidth(Double.MAX_VALUE);
-
         TextField ukuranField = new TextField((isEdit && editingMenu instanceof Kue k) ? k.getUkuran() : "20x20 cm");
         ukuranField.setPromptText("18 cm / 20x20 cm");
         TextField toppingField = new TextField(
@@ -739,6 +723,7 @@ public class Dashboard {
         VBox dynamicBox = new VBox(10);
         dynamicBox.getStyleClass().add("well");
         dynamicBox.setPadding(new Insets(12));
+        dynamicBox.managedProperty().bind(dynamicBox.visibleProperty());
 
         Runnable updateDynamicFields = () -> {
             dynamicBox.getChildren().clear();
@@ -746,16 +731,13 @@ public class Dashboard {
             if (!isEdit) {
                 idField.setText(UiStyle.nextMenuId(cat, toko));
             }
-            if ("Makanan".equals(cat)) {
-                dynamicBox.getChildren().addAll(
-                        Components.labeledField("Porsi standar", porsiCombo),
-                        label("Diskon 10% berlaku otomatis jika dipesan ≥ 10 pcs.", "muted"));
-            } else if ("Minuman".equals(cat)) {
-                dynamicBox.getChildren().add(Components.labeledField("Ukuran standar", sizeCombo));
-            } else {
+            if ("Kue".equals(cat)) {
                 dynamicBox.getChildren().addAll(
                         Components.labeledField("Ukuran kue", ukuranField),
                         Components.labeledField("Biaya topping (Rp)", toppingField));
+                dynamicBox.setVisible(true);
+            } else {
+                dynamicBox.setVisible(false);
             }
         };
         kategoriCombo.setOnAction(e -> updateDynamicFields.run());
@@ -775,19 +757,7 @@ public class Dashboard {
                 if (isEdit) {
                     editingMenu.setNama(nama);
                     editingMenu.setHarga(harga);
-                    if (editingMenu instanceof Makanan m) {
-                        String porsi = porsiCombo.getEditor().getText() != null
-                                && !porsiCombo.getEditor().getText().isBlank()
-                                        ? porsiCombo.getEditor().getText().trim()
-                                        : porsiCombo.getValue();
-                        m.setPorsi(porsi);
-                    } else if (editingMenu instanceof Minuman d) {
-                        String size = sizeCombo.getEditor().getText() != null
-                                && !sizeCombo.getEditor().getText().isBlank()
-                                        ? sizeCombo.getEditor().getText().trim()
-                                        : sizeCombo.getValue();
-                        d.setSize(size);
-                    } else if (editingMenu instanceof Kue k) {
+                    if (editingMenu instanceof Kue k) {
                         double topping = parseDoubleField(toppingField.getText(), "Biaya topping harus berupa angka!");
                         k.setUkuran(ukuranField.getText());
                         k.setBiayaTopping(topping);
@@ -808,16 +778,9 @@ public class Dashboard {
                 String cat = kategoriCombo.getValue();
                 Menu menuBaru;
                 if ("Makanan".equals(cat)) {
-                    String porsi = porsiCombo.getEditor().getText() != null
-                            && !porsiCombo.getEditor().getText().isBlank()
-                                    ? porsiCombo.getEditor().getText().trim()
-                                    : porsiCombo.getValue();
-                    menuBaru = new Makanan(idMenu, nama, harga, porsi);
+                    menuBaru = new Makanan(idMenu, nama, harga, "Normal");
                 } else if ("Minuman".equals(cat)) {
-                    String size = sizeCombo.getEditor().getText() != null && !sizeCombo.getEditor().getText().isBlank()
-                            ? sizeCombo.getEditor().getText().trim()
-                            : sizeCombo.getValue();
-                    menuBaru = new Minuman(idMenu, nama, harga, size);
+                    menuBaru = new Minuman(idMenu, nama, harga, "Normal");
                 } else {
                     double topping = parseDoubleField(toppingField.getText(), "Biaya topping harus berupa angka!");
                     menuBaru = new Kue(idMenu, nama, harga, ukuranField.getText(), topping);
@@ -1125,6 +1088,7 @@ public class Dashboard {
     }
 
     private void goToLogin() {
+        authService.logout();
         LoginFrame loginFrame = new LoginFrame(stage, authService, tokoRepo, pesananService);
         stage.setScene(loginFrame.createScene());
     }}

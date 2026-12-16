@@ -25,11 +25,7 @@ public class Makanan extends Menu {
         if (jumlah <= 0) {
             throw new IllegalArgumentException("Jumlah pesanan harus lebih dari 0!");
         }
-        double total = getHarga() * jumlah;
-        if (jumlah >= 10) {
-            total = total * 0.9;
-        }
-        return total;
+        return getHarga() * jumlah;
     }
 
     @Override

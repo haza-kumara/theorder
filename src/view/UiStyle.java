@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -21,11 +22,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import model.ItemPesanan;
-import model.Makanan;
 import model.Pelanggan;
 import model.Pesanan;
 import model.StatusPesanan;
 import model.Toko;
+import model.User;
 import payment.PembayaranEWallet;
 
 /**
@@ -597,6 +598,31 @@ public final class UiStyle {
         return prefix + String.format("%02d", ID_COUNTER.getAndIncrement());
     }
 
+    public static void syncIdCounter(Collection<User> existingUsers) {
+        if (existingUsers == null) {
+            return;
+        }
+        int maxNum = ID_COUNTER.get() - 1;
+        for (User user : existingUsers) {
+            if (user == null || user.getId() == null) {
+                continue;
+            }
+            String digits = user.getId().replaceAll("\\D+", "");
+            if (!digits.isEmpty()) {
+                try {
+                    int parsed = Integer.parseInt(digits);
+                    if (parsed > maxNum) {
+                        maxNum = parsed;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore non-integer IDs
+                }
+            }
+        }
+        final int nextFloor = maxNum + 1;
+        ID_COUNTER.updateAndGet(current -> Math.max(current, nextFloor));
+    }
+
     public static String menuPrefix(String kategori) {
         if ("Makanan".equalsIgnoreCase(kategori)) {
             return "MK";
@@ -632,16 +658,6 @@ public final class UiStyle {
     }
 
     // ==================== PER-CUSTOMER E-WALLET REGISTRY ====================
-    public static void registerWallet(String pelangganId, double saldoAwal) {
-        if (pelangganId == null || pelangganId.trim().isEmpty()) {
-            throw new IllegalArgumentException("ID pelanggan tidak boleh kosong!");
-        }
-        if (saldoAwal < 0) {
-            throw new IllegalArgumentException("Saldo awal E-Wallet tidak boleh negatif!");
-        }
-        WALLET_BY_PELANGGAN.put(pelangganId, new PembayaranEWallet(saldoAwal));
-    }
-
     public static PembayaranEWallet getWallet(Pelanggan pelanggan) {
         if (pelanggan == null) {
             throw new IllegalArgumentException("Pelanggan tidak boleh kosong!");
@@ -788,7 +804,6 @@ public final class UiStyle {
         }
 
         VBox itemsBox = new VBox(8);
-        double totalHemat = 0;
         for (ItemPesanan item : pesanan.getDaftarItem()) {
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
@@ -804,27 +819,9 @@ public final class UiStyle {
             right.getStyleClass().addAll("mono", "title-sm");
             row.getChildren().addAll(qty, left, right);
             itemsBox.getChildren().add(row);
-
-            if (item.getMenu() instanceof Makanan && item.getJumlah() >= 10) {
-                double raw = item.getMenu().getHarga() * item.getJumlah();
-                totalHemat += (raw - item.hitungSubtotal());
-            }
         }
 
         VBox footer = new VBox(6);
-        if (totalHemat > 0) {
-            HBox discRow = new HBox();
-            Label d1 = new Label("Hemat diskon grosir (10%)");
-            d1.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #166534;");
-            Region dSp = new Region();
-            HBox.setHgrow(dSp, Priority.ALWAYS);
-            Label d2 = new Label("-" + formatRupiah(totalHemat));
-            d2.getStyleClass().add("mono");
-            d2.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #166534;");
-            discRow.getChildren().addAll(d1, dSp, d2);
-            footer.getChildren().add(discRow);
-        }
-
         HBox totalRow = new HBox();
         totalRow.setAlignment(Pos.CENTER_LEFT);
         Label t1 = new Label("Total pembayaran");
