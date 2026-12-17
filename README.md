@@ -5,7 +5,7 @@
 ## Fitur Utama
 - **Autentikasi & Role Polymorphism**: Pendaftaran dan login untuk `Pelanggan` (otomatis memiliki `Keranjang` dan saldo E-Wallet pribadi) serta `Penjual` (`Toko` dibuat di Dashboard).
 - **Dashboard Penjual**: Buat toko, tambah/edit/hapus menu (`Makanan`, `Minuman`, `Kue` dengan prefix kode berbeda `MK`/`MN`/`KU`), buat/edit/hapus `JadwalPO` dengan kuota, dan update progres `StatusPesanan`.
-- **Katalog Pelanggan**: Pilih toko dan jadwal PO aktif, pilih varian porsi makanan & ukuran minuman, keranjang belanja dengan perhitungan harga polymorphism (diskon 10% Makanan ≥ 10 pcs, tambahan biaya topping Kue), top-up saldo E-Wallet per pelanggan, checkout dengan validasi kuota & saldo, serta struk & riwayat pesanan.
+- **Katalog Pelanggan**: Pilih toko dan jadwal PO aktif, filter kategori & pencarian menu, keranjang belanja dengan perhitungan harga polymorphism (tambahan biaya topping Kue), top-up saldo E-Wallet per pelanggan, checkout dengan validasi kuota & saldo, serta struk & riwayat pesanan.
 
 ---
 
